@@ -55,7 +55,15 @@ def generate_datacenter_heatmap(file_path):
     # Initialize a map centered at the average location
     avg_lat = df['Latitude'].mean()
     avg_lon = df['Longitude'].mean()
-    m = folium.Map(location=[avg_lat, avg_lon], zoom_start=3, tiles='CartoDB positron')
+    # CARTO basemaps now require an API key, so use keyless tile providers instead
+    m = folium.Map(location=[avg_lat, avg_lon], zoom_start=3, tiles=None)
+    folium.TileLayer(
+        tiles='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+        attr='Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+        name='Light Gray',
+        max_zoom=16,
+    ).add_to(m)
+    folium.TileLayer('OpenStreetMap', name='OpenStreetMap').add_to(m)
 
     # Prepare data for HeatMap: a list of [lat, lon]
     heat_data = [[row['Latitude'], row['Longitude']] for index, row in df.iterrows()]
@@ -72,6 +80,8 @@ def generate_datacenter_heatmap(file_path):
             color='blue',
             fill=True
         ).add_to(m)
+
+    folium.LayerControl().add_to(m)
 
     # Save the map to an HTML file
     output_file = 'datacenter_heatmap.html'
